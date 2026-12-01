@@ -1,0 +1,801 @@
+{
+  "title": "Faultline | forecast failure triage",
+  "question": "Which already-issued forecasts deserve analyst review before the outcome is known?",
+  "source_sha256": "4b0c79547f31f79714c3d02e5b74507cd0705a6ea70a1b00cc9f5f83d8a45a9c",
+  "source_path": "data/retrospective_forecasts.parquet",
+  "threshold": 0.03,
+  "training": {
+    "year": 2024,
+    "n": 5004,
+    "failures": 255
+  },
+  "features_available_at_issue": [
+    "horizon",
+    "day_of_year",
+    "site_code",
+    "channel_code",
+    "model",
+    "model_sd"
+  ],
+  "site_encoding": [
+    "DCFS",
+    "DSNY",
+    "GUAN",
+    "KONA",
+    "KONZ",
+    "ONAQ",
+    "RMNP",
+    "SJER",
+    "SRER",
+    "STEI",
+    "TREE",
+    "UKFS",
+    "UNDE",
+    "WOOD"
+  ],
+  "channel_encoding": [
+    "gcc_90",
+    "rcc_90"
+  ],
+  "historical_site_channel_failure_rate": [
+    {
+      "site_id": "DCFS",
+      "variable": "gcc_90",
+      "rate": 0.0,
+      "n": 171
+    },
+    {
+      "site_id": "DCFS",
+      "variable": "rcc_90",
+      "rate": 0.16374,
+      "n": 171
+    },
+    {
+      "site_id": "DSNY",
+      "variable": "gcc_90",
+      "rate": 0.0,
+      "n": 182
+    },
+    {
+      "site_id": "DSNY",
+      "variable": "rcc_90",
+      "rate": 0.00549,
+      "n": 182
+    },
+    {
+      "site_id": "GUAN",
+      "variable": "gcc_90",
+      "rate": 0.0,
+      "n": 182
+    },
+    {
+      "site_id": "GUAN",
+      "variable": "rcc_90",
+      "rate": 0.0,
+      "n": 182
+    },
+    {
+      "site_id": "KONA",
+      "variable": "gcc_90",
+      "rate": 0.04945,
+      "n": 182
+    },
+    {
+      "site_id": "KONA",
+      "variable": "rcc_90",
+      "rate": 0.14286,
+      "n": 182
+    },
+    {
+      "site_id": "KONZ",
+      "variable": "gcc_90",
+      "rate": 0.0,
+      "n": 182
+    },
+    {
+      "site_id": "KONZ",
+      "variable": "rcc_90",
+      "rate": 0.11538,
+      "n": 182
+    },
+    {
+      "site_id": "ONAQ",
+      "variable": "gcc_90",
+      "rate": 0.0,
+      "n": 178
+    },
+    {
+      "site_id": "ONAQ",
+      "variable": "rcc_90",
+      "rate": 0.15169,
+      "n": 178
+    },
+    {
+      "site_id": "RMNP",
+      "variable": "gcc_90",
+      "rate": 0.00599,
+      "n": 167
+    },
+    {
+      "site_id": "RMNP",
+      "variable": "rcc_90",
+      "rate": 0.11976,
+      "n": 167
+    },
+    {
+      "site_id": "SJER",
+      "variable": "gcc_90",
+      "rate": 0.0,
+      "n": 181
+    },
+    {
+      "site_id": "SJER",
+      "variable": "rcc_90",
+      "rate": 0.0,
+      "n": 181
+    },
+    {
+      "site_id": "SRER",
+      "variable": "gcc_90",
+      "rate": 0.0,
+      "n": 182
+    },
+    {
+      "site_id": "SRER",
+      "variable": "rcc_90",
+      "rate": 0.01648,
+      "n": 182
+    },
+    {
+      "site_id": "STEI",
+      "variable": "gcc_90",
+      "rate": 0.0,
+      "n": 181
+    },
+    {
+      "site_id": "STEI",
+      "variable": "rcc_90",
+      "rate": 0.07182,
+      "n": 181
+    },
+    {
+      "site_id": "TREE",
+      "variable": "gcc_90",
+      "rate": 0.04396,
+      "n": 182
+    },
+    {
+      "site_id": "TREE",
+      "variable": "rcc_90",
+      "rate": 0.14835,
+      "n": 182
+    },
+    {
+      "site_id": "UKFS",
+      "variable": "gcc_90",
+      "rate": 0.02747,
+      "n": 182
+    },
+    {
+      "site_id": "UKFS",
+      "variable": "rcc_90",
+      "rate": 0.03297,
+      "n": 182
+    },
+    {
+      "site_id": "UNDE",
+      "variable": "gcc_90",
+      "rate": 0.00562,
+      "n": 178
+    },
+    {
+      "site_id": "UNDE",
+      "variable": "rcc_90",
+      "rate": 0.16292,
+      "n": 178
+    },
+    {
+      "site_id": "WOOD",
+      "variable": "gcc_90",
+      "rate": 0.0,
+      "n": 172
+    },
+    {
+      "site_id": "WOOD",
+      "variable": "rcc_90",
+      "rate": 0.17442,
+      "n": 172
+    }
+  ],
+  "historical_month_rate_rule": "2024 site \u00d7 channel \u00d7 issue-month failure rate; unknown groups fall back to overall 2024 rate",
+  "holdout": {
+    "2025": {
+      "n": 4792,
+      "failures": 226,
+      "prevalence": 0.04716,
+      "AI risk": {
+        "average_precision": 0.32146,
+        "reviewed": 479,
+        "hits": 121,
+        "precision_at_10pct": 0.25261
+      },
+      "Uncertainty baseline": {
+        "average_precision": 0.13602,
+        "reviewed": 479,
+        "hits": 84,
+        "precision_at_10pct": 0.17537
+      },
+      "operational_budget": {
+        "review_per_issue": 10,
+        "issues": 26,
+        "reviewed": 260,
+        "hits": {
+          "AI risk": 62,
+          "Uncertainty baseline": 44,
+          "Historical site rate": 48,
+          "Historical site-channel-month rate": 75,
+          "Longest horizon": 21
+        },
+        "random_expected_hits": 12.32,
+        "issue_results": [
+          {
+            "issue": "2025-01-02",
+            "forecasts": 168,
+            "failures": 20,
+            "AI risk": 4,
+            "Uncertainty baseline": 6,
+            "Historical site rate": 5,
+            "Historical site-channel-month rate": 7,
+            "Longest horizon": 2
+          },
+          {
+            "issue": "2025-01-16",
+            "forecasts": 164,
+            "failures": 8,
+            "AI risk": 5,
+            "Uncertainty baseline": 4,
+            "Historical site rate": 1,
+            "Historical site-channel-month rate": 7,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-01-30",
+            "forecasts": 168,
+            "failures": 13,
+            "AI risk": 1,
+            "Uncertainty baseline": 4,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 8,
+            "Longest horizon": 2
+          },
+          {
+            "issue": "2025-02-13",
+            "forecasts": 168,
+            "failures": 8,
+            "AI risk": 2,
+            "Uncertainty baseline": 2,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 1,
+            "Longest horizon": 2
+          },
+          {
+            "issue": "2025-02-27",
+            "forecasts": 166,
+            "failures": 14,
+            "AI risk": 4,
+            "Uncertainty baseline": 6,
+            "Historical site rate": 8,
+            "Historical site-channel-month rate": 3,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-03-13",
+            "forecasts": 196,
+            "failures": 13,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 3,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-03-27",
+            "forecasts": 196,
+            "failures": 10,
+            "AI risk": 4,
+            "Uncertainty baseline": 3,
+            "Historical site rate": 2,
+            "Historical site-channel-month rate": 1,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-04-10",
+            "forecasts": 184,
+            "failures": 11,
+            "AI risk": 2,
+            "Uncertainty baseline": 2,
+            "Historical site rate": 6,
+            "Historical site-channel-month rate": 2,
+            "Longest horizon": 2
+          },
+          {
+            "issue": "2025-04-24",
+            "forecasts": 194,
+            "failures": 2,
+            "AI risk": 1,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 1,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-05-08",
+            "forecasts": 174,
+            "failures": 8,
+            "AI risk": 1,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 2,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-05-22",
+            "forecasts": 182,
+            "failures": 2,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-06-05",
+            "forecasts": 182,
+            "failures": 0,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-06-19",
+            "forecasts": 166,
+            "failures": 0,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-07-03",
+            "forecasts": 182,
+            "failures": 0,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-07-17",
+            "forecasts": 192,
+            "failures": 3,
+            "AI risk": 1,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 3,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-07-31",
+            "forecasts": 196,
+            "failures": 5,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 3,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-08-14",
+            "forecasts": 192,
+            "failures": 9,
+            "AI risk": 5,
+            "Uncertainty baseline": 1,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 6,
+            "Longest horizon": 2
+          },
+          {
+            "issue": "2025-08-28",
+            "forecasts": 196,
+            "failures": 9,
+            "AI risk": 1,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-09-11",
+            "forecasts": 196,
+            "failures": 11,
+            "AI risk": 4,
+            "Uncertainty baseline": 2,
+            "Historical site rate": 3,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-09-25",
+            "forecasts": 182,
+            "failures": 5,
+            "AI risk": 1,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-10-09",
+            "forecasts": 186,
+            "failures": 12,
+            "AI risk": 2,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 1,
+            "Historical site-channel-month rate": 5,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-10-23",
+            "forecasts": 196,
+            "failures": 0,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2025-11-06",
+            "forecasts": 192,
+            "failures": 5,
+            "AI risk": 3,
+            "Uncertainty baseline": 1,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 3,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-11-20",
+            "forecasts": 186,
+            "failures": 15,
+            "AI risk": 7,
+            "Uncertainty baseline": 4,
+            "Historical site rate": 6,
+            "Historical site-channel-month rate": 7,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-12-04",
+            "forecasts": 192,
+            "failures": 19,
+            "AI risk": 7,
+            "Uncertainty baseline": 3,
+            "Historical site rate": 7,
+            "Historical site-channel-month rate": 5,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2025-12-18",
+            "forecasts": 196,
+            "failures": 24,
+            "AI risk": 7,
+            "Uncertainty baseline": 6,
+            "Historical site rate": 9,
+            "Historical site-channel-month rate": 8,
+            "Longest horizon": 1
+          }
+        ],
+        "paired_hit_gain_95pct_issue_bootstrap": [
+          2.0,
+          34.0
+        ],
+        "paired_hit_gain_vs_month_rate_95pct_issue_bootstrap": [
+          -36.0,
+          8.0
+        ]
+      }
+    },
+    "2026": {
+      "n": 4224,
+      "failures": 194,
+      "prevalence": 0.04593,
+      "AI risk": {
+        "average_precision": 0.2711,
+        "reviewed": 422,
+        "hits": 108,
+        "precision_at_10pct": 0.25592
+      },
+      "Uncertainty baseline": {
+        "average_precision": 0.12158,
+        "reviewed": 422,
+        "hits": 61,
+        "precision_at_10pct": 0.14455
+      },
+      "operational_budget": {
+        "review_per_issue": 10,
+        "issues": 22,
+        "reviewed": 220,
+        "hits": {
+          "AI risk": 49,
+          "Uncertainty baseline": 28,
+          "Historical site rate": 27,
+          "Historical site-channel-month rate": 51,
+          "Longest horizon": 19
+        },
+        "random_expected_hits": 9.96,
+        "issue_results": [
+          {
+            "issue": "2026-01-01",
+            "forecasts": 196,
+            "failures": 19,
+            "AI risk": 7,
+            "Uncertainty baseline": 3,
+            "Historical site rate": 3,
+            "Historical site-channel-month rate": 6,
+            "Longest horizon": 4
+          },
+          {
+            "issue": "2026-01-15",
+            "forecasts": 196,
+            "failures": 17,
+            "AI risk": 5,
+            "Uncertainty baseline": 3,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 6,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2026-01-29",
+            "forecasts": 196,
+            "failures": 18,
+            "AI risk": 7,
+            "Uncertainty baseline": 3,
+            "Historical site rate": 1,
+            "Historical site-channel-month rate": 8,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2026-02-12",
+            "forecasts": 196,
+            "failures": 35,
+            "AI risk": 8,
+            "Uncertainty baseline": 5,
+            "Historical site rate": 10,
+            "Historical site-channel-month rate": 7,
+            "Longest horizon": 2
+          },
+          {
+            "issue": "2026-02-26",
+            "forecasts": 196,
+            "failures": 15,
+            "AI risk": 3,
+            "Uncertainty baseline": 3,
+            "Historical site rate": 7,
+            "Historical site-channel-month rate": 4,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2026-03-12",
+            "forecasts": 196,
+            "failures": 16,
+            "AI risk": 2,
+            "Uncertainty baseline": 3,
+            "Historical site rate": 4,
+            "Historical site-channel-month rate": 1,
+            "Longest horizon": 2
+          },
+          {
+            "issue": "2026-03-26",
+            "forecasts": 192,
+            "failures": 2,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 1,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2026-04-09",
+            "forecasts": 182,
+            "failures": 2,
+            "AI risk": 1,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2026-04-23",
+            "forecasts": 182,
+            "failures": 7,
+            "AI risk": 2,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 4,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2026-05-07",
+            "forecasts": 182,
+            "failures": 0,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2026-05-21",
+            "forecasts": 182,
+            "failures": 2,
+            "AI risk": 0,
+            "Uncertainty baseline": 1,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2026-06-04",
+            "forecasts": 182,
+            "failures": 3,
+            "AI risk": 0,
+            "Uncertainty baseline": 2,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2026-06-18",
+            "forecasts": 196,
+            "failures": 5,
+            "AI risk": 1,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 5,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2026-07-02",
+            "forecasts": 196,
+            "failures": 0,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2026-07-16",
+            "forecasts": 196,
+            "failures": 1,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2026-07-30",
+            "forecasts": 194,
+            "failures": 0,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2026-08-13",
+            "forecasts": 188,
+            "failures": 0,
+            "AI risk": 0,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2026-08-27",
+            "forecasts": 196,
+            "failures": 1,
+            "AI risk": 1,
+            "Uncertainty baseline": 0,
+            "Historical site rate": 1,
+            "Historical site-channel-month rate": 1,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2026-09-10",
+            "forecasts": 192,
+            "failures": 1,
+            "AI risk": 0,
+            "Uncertainty baseline": 1,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 0
+          },
+          {
+            "issue": "2026-09-24",
+            "forecasts": 196,
+            "failures": 26,
+            "AI risk": 6,
+            "Uncertainty baseline": 1,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 3,
+            "Longest horizon": 2
+          },
+          {
+            "issue": "2026-10-08",
+            "forecasts": 196,
+            "failures": 9,
+            "AI risk": 6,
+            "Uncertainty baseline": 1,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 6,
+            "Longest horizon": 1
+          },
+          {
+            "issue": "2026-10-22",
+            "forecasts": 196,
+            "failures": 15,
+            "AI risk": 0,
+            "Uncertainty baseline": 2,
+            "Historical site rate": 0,
+            "Historical site-channel-month rate": 0,
+            "Longest horizon": 1
+          }
+        ],
+        "paired_hit_gain_95pct_issue_bootstrap": [
+          3.0,
+          40.0
+        ],
+        "paired_hit_gain_vs_month_rate_95pct_issue_bootstrap": [
+          -14.0,
+          9.0
+        ]
+      }
+    }
+  },
+  "manual_ui_acceptance": {
+    "date": "2026-12-01",
+    "tester": "Codex root agent in the in-app browser",
+    "app_file_sha256_at_recording": {
+      "app.js": "3198c1aa1f70140228fcffaa87a6e8cb88b8316d335fb003b79efe86e78d0344",
+      "serve.py": "bcd11c3a3611e96ad54a2b68c69c6e699ec431d6a54d702b9afc4b981734efce",
+      "index.html": "62e19c302787184b0625690573c6872b733c724379628833f15140e98f527b28",
+      "styles.css": "b320880b91554ce5ff40ad79d864405a916747c63fa9a3bfe8c1a1416bae1dcb"
+    },
+    "fixture": {
+      "recipe": "1\u20137 day source forecasts as CSV; blank truth on final 2026-10-22 issue",
+      "sha256": "2a5037bd4f216817f060290ee7c76864dd2ed05b4d94f050bad6dd822d67e9ae"
+    },
+    "pending": {
+      "records": 196,
+      "default_view": true,
+      "reviewed_example": "TREE / rcc_90 / +7d target 2026-10-29",
+      "flag_note_csv_export": "Downloaded review CSV; truth and actual_error cells blank"
+    },
+    "replay": {
+      "records": 5750,
+      "top_10_per_issue_hits": {
+        "AI risk": 87,
+        "Historical site-channel-month rate": 84
+      },
+      "single_target_reveal": "UNDE / gcc_90, issued 2025-08-28, +7d; one of seven days revealed, +1d remained reviewable"
+    }
+  }
+}

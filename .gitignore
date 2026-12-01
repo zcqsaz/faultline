@@ -1,0 +1,5 @@
+__pycache__/
+.venv/
+registration-receipt.json
+check_direction.py
+day7-direction.json

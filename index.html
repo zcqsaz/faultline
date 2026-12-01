@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faultline: Forecast failure triage</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#benchmarks" aria-label="Faultline home">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 14.5H7.5L10.5 6L13.8 18.5L16.5 11.5H22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>
+        <span class="brand-name">Faultline</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-tagline">Forecast failure triage</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary sections">
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#budget">Per-issue budget</a>
+        <a href="#queue">Review queue</a>
+        <a href="#failure-modes">Failure modes</a>
+        <a href="#upload">Analyze CSV</a>
+        <a href="#provenance">Provenance</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <section id="status-banner" class="status-panel container" role="status" aria-live="polite">
+      <div class="status-inner">
+        <div class="spinner" aria-hidden="true"></div>
+        <div>
+          <p id="status-title" class="status-title">Loading retrospective archive...</p>
+          <p id="status-detail" class="status-detail">Fetching held-out forecast records from evidence.json and computing per-issue operational rankings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="error-banner" class="error-panel container" role="alert" hidden>
+      <div class="error-inner">
+        <h2 class="error-heading">Could not load evidence.json</h2>
+        <p id="error-message" class="error-message"></p>
+        <p class="error-hint">Start the local app using the steps in README, then refresh this page.</p>
+        <button id="retry-load-btn" type="button" class="btn-primary">Retry loading data</button>
+      </div>
+    </section>
+
+    <div id="app-root" class="app-root" hidden>
+      <div id="custom-dataset-banner" class="dataset-banner" role="region" aria-label="Active dataset notice" hidden>
+        <div class="container dataset-banner-inner">
+          <p id="custom-dataset-text" class="dataset-banner-text"></p>
+          <div class="dataset-banner-actions">
+            <button id="switch-split-btn-top" type="button" class="btn-secondary" hidden></button>
+            <button id="reset-builtin-btn-top" type="button" class="btn-secondary">Return to 2025–2026 benchmark</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 1: Mission & Operational Per-Issue Benchmarks -->
+      <section id="benchmarks" class="band band-opening" aria-labelledby="mission-heading">
+        <div class="container">
+          <div class="opening-grid">
+            <div class="mission-column">
+              <h1 id="mission-heading">Prioritize forecast review before outcomes arrive</h1>
+              <p id="mission-question" class="mission-copy">Which already-issued forecasts deserve analyst review before the outcome is known?</p>
+              <p id="mission-scope" class="mission-scope">
+                At each forecast issue date, Faultline ranks only that issue's targets using an uncalibrated relative risk score (0–1) and selects a fixed number of targets independently—never using future issue scores. All operational counts below are recomputed directly in your browser from held-out retrospective records.
+              </p>
+              <dl class="quick-facts" id="quick-facts"></dl>
+            </div>
+
+            <div class="comparison-column" aria-labelledby="comparison-heading">
+              <div class="subpanel-header">
+                <h2 id="comparison-heading">Operational per-issue benchmark (N = 10 targets / issue)</h2>
+                <p id="comparison-note" class="subpanel-note">
+                  Each policy independently selects its top 10 targets on every issue date. Failure is absolute error above <span id="threshold-display">0.03</span>. AI risk is a relative 0–1 score, not a calibrated probability.
+                </p>
+              </div>
+              <div id="year-comparison-grid" class="year-comparison-grid"></div>
+              <div id="diagnostic-strip" class="diagnostic-strip" aria-label="Diagnostic pooled annual summary"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive Per-Issue Operational Budget Simulator -->
+      <section id="budget" class="band band-surface" aria-labelledby="budget-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="budget-heading">Simulate per-issue analyst review capacity</h2>
+            <p class="section-intro">
+              Adjust the fixed review budget between 5 and 25 forecast targets per issue date (default 10). Every issue selects its top N targets independently using only issue-time scores—never future issues.
+            </p>
+          </div>
+
+          <div class="control-strip" role="region" aria-label="Split and per-issue review budget controls">
+            <div class="control-group">
+              <span class="control-label" id="year-toggle-label">Held-out split</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="year-toggle-label" id="year-selector">
+                <button type="button" class="seg-option" role="radio" aria-checked="true" data-year="2025">2025 archive</button>
+                <button type="button" class="seg-option" role="radio" aria-checked="false" data-year="2026">2026 archive</button>
+              </div>
+            </div>
+
+            <div class="control-group slider-group">
+              <div class="slider-header">
+                <label class="control-label" for="budget-slider">Targets reviewed per issue date</label>
+                <output id="budget-output" class="slider-readout" for="budget-slider">10 targets / issue (260 total across 26 issues)</output>
+              </div>
+              <div class="slider-track-wrap">
+                <input id="budget-slider" class="budget-slider" type="range" min="5" max="25" step="1" value="10" aria-describedby="budget-scale-hint">
+                <div id="budget-scale-hint" class="slider-ticks" aria-hidden="true">
+                  <span>5 / issue</span>
+                  <span>10 / issue</span>
+                  <span>15 / issue</span>
+                  <span>20 / issue</span>
+                  <span>25 / issue</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="simulator-grid" class="simulator-grid">
+            <div class="metrics-ledger" aria-live="polite">
+              <table class="ledger-table" id="budget-ledger-table">
+                <caption class="sr-only">Per-issue operational comparison of AI risk ranking versus model uncertainty SD baseline at the active review capacity</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Operational metric (by issue)</th>
+                    <th scope="col" class="num col-ai">AI risk</th>
+                    <th scope="col" class="num col-sd">SD baseline</th>
+                    <th scope="col" class="num">Difference</th>
+                  </tr>
+                </thead>
+                <tbody id="budget-ledger-body"></tbody>
+              </table>
+              <div id="extra-baselines-strip" class="extra-baselines-strip"></div>
+              <p id="budget-summary-line" class="ledger-footnote"></p>
+            </div>
+
+            <div id="curve-panel" class="curve-panel">
+              <div class="curve-toolbar">
+                <div>
+                  <h3 id="curve-title" class="panel-subheading">Operational hits across 5 to 25 targets per issue</h3>
+                  <p id="curve-subtitle" class="panel-caption">Vertical rule marks the active per-issue review capacity.</p>
+                </div>
+                <div class="segmented segmented-compact" role="radiogroup" aria-label="Chart metric view" id="curve-metric-toggle">
+                  <button type="button" class="seg-option" role="radio" aria-checked="true" data-metric="hits">Hits</button>
+                  <button type="button" class="seg-option" role="radio" aria-checked="false" data-metric="precision">Precision</button>
+                  <button type="button" class="seg-option" role="radio" aria-checked="false" data-metric="recall">Capture</button>
+                </div>
+              </div>
+              <div id="budget-chart-wrap" class="chart-wrap"></div>
+            </div>
+          </div>
+
+          <div id="budget-pending-state" class="pending-state-panel" role="region" aria-live="polite" hidden></div>
+        </div>
+      </section>
+
+      <!-- Section 3: Issue Date Queue, Pre-Outcome Review Log, 7-Day Context & Selected-Target Reveal -->
+      <section id="queue" class="band band-canvas" aria-labelledby="queue-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="queue-heading">Triage an issue date, record decisions, and reveal observations</h2>
+            <p id="queue-intro" class="section-intro">
+              Select an issue date to rank its forecasts using only issue-time signals. Record an optional pre-outcome <strong>flag</strong> or <strong>clear</strong> decision and note before revealing the selected target day's observation (1 target at a time, matching the 10-target/issue evaluation budget). Seven-day predictions stay visible as context while unrevealed days remain separately reviewable.
+            </p>
+          </div>
+
+          <div class="review-log-bar" role="region" aria-label="Local review log and CSV export">
+            <div class="review-log-summary">
+              <span class="review-log-label">Local review log</span>
+              <span id="review-log-counts" class="review-log-counts">0 decisions saved (0 flagged, 0 cleared · 0 with revealed truth)</span>
+            </div>
+            <div class="review-log-actions">
+              <button id="toggle-review-log-btn" type="button" class="btn-secondary" aria-expanded="false">View log (0)</button>
+              <button id="export-csv-btn" type="button" class="btn-primary" disabled>Export decisions CSV</button>
+              <button id="clear-log-btn" type="button" class="btn-secondary" hidden>Clear log</button>
+              <span id="clear-log-confirm" class="inline-confirm" hidden>
+                <span class="inline-confirm-text">Erase saved decisions?</span>
+                <button id="confirm-clear-log-btn" type="button" class="btn-danger-sm">Confirm</button>
+                <button id="cancel-clear-log-btn" type="button" class="btn-secondary">Cancel</button>
+              </span>
+            </div>
+          </div>
+
+          <div id="review-log-drawer" class="review-log-drawer" hidden>
+            <div class="review-log-drawer-head">
+              <h3 class="panel-subheading">Saved reviewer decisions (stored locally in browser)</h3>
+              <p id="review-log-caption" class="panel-caption">CSV export includes: issue, target, site, channel, prediction, SD, risk, decision, note, truth (blank until revealed), and actual_error.</p>
+            </div>
+            <div class="table-scroll review-log-scroll">
+              <table class="queue-table review-log-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Issue</th>
+                    <th scope="col">Target</th>
+                    <th scope="col">Site / Channel</th>
+                    <th scope="col" class="num">Pred</th>
+                    <th scope="col" class="num">SD</th>
+                    <th scope="col" class="num">Risk (0–1)</th>
+                    <th scope="col">Decision</th>
+                    <th scope="col">Note</th>
+                    <th scope="col">Truth / Error</th>
+                    <th scope="col">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="review-log-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="queue-controls" role="region" aria-label="Issue queue filters">
+            <div class="control-group">
+              <label class="control-label" for="issue-select">Issue date</label>
+              <select id="issue-select" class="select-input"></select>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label" id="rank-mode-label">Per-issue ranking signal</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="rank-mode-label" id="rank-mode-toggle">
+                <button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="risk">AI risk (0–1)</button>
+                <button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="historical_monthly_rate">Seasonal rate</button>
+                <button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="model_sd">Model SD</button>
+                <button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="historical_rate">2024 site rate</button>
+                <button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="horizon">Horizon</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label" id="channel-filter-label">Channel filter</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="channel-filter-label" id="channel-filter-toggle">
+                <button type="button" class="seg-option" role="radio" aria-checked="true" data-channel="all">All</button>
+                <button type="button" class="seg-option" role="radio" aria-checked="false" data-channel="gcc_90">gcc_90</button>
+                <button type="button" class="seg-option" role="radio" aria-checked="false" data-channel="rcc_90">rcc_90</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="workbench-grid">
+            <div class="queue-pane">
+              <div class="pane-header">
+                <h3 class="panel-subheading">Per-issue ranked review queue</h3>
+                <p id="queue-meta" class="panel-caption"></p>
+              </div>
+
+              <div class="table-scroll" tabindex="0" aria-label="Ranked forecasts for selected issue date">
+                <table class="queue-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="num">Rank</th>
+                      <th scope="col">Site</th>
+                      <th scope="col">Channel</th>
+                      <th scope="col">Target</th>
+                      <th scope="col" class="num">Horizon</th>
+                      <th scope="col" class="num">Predicted</th>
+                      <th scope="col" class="num">SD</th>
+                      <th scope="col" class="num">Risk</th>
+                      <th scope="col">Budget</th>
+                      <th scope="col">Review</th>
+                    </tr>
+                  </thead>
+                  <tbody id="queue-tbody"></tbody>
+                </table>
+              </div>
+
+              <div class="queue-footer">
+                <p id="queue-showing-note" class="panel-caption"></p>
+                <button id="toggle-queue-expand" type="button" class="btn-secondary" hidden>Show all forecasts</button>
+              </div>
+            </div>
+
+            <aside class="inspector-pane" aria-labelledby="inspector-heading">
+              <div class="inspector-sticky">
+                <div class="pane-header">
+                  <h3 id="inspector-heading" class="panel-subheading">Forecast inspector &amp; issued series</h3>
+                  <p id="inspector-subtitle" class="panel-caption">Select any row from the queue to inspect pre-outcome signals.</p>
+                </div>
+
+                <div id="inspector-body" class="inspector-body"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Separate True Model Misses and False Alarms -->
+      <section id="failure-modes" class="band band-surface" aria-labelledby="failure-modes-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="failure-modes-heading">Where operational triage fails: true misses and false alarms</h2>
+            <p id="failure-modes-intro" class="section-intro">
+              At the selected review budget, a miss is a large error outside an issue's top picks. A false alarm is a top pick that stayed within the error tolerance.
+            </p>
+          </div>
+
+          <div id="failure-modes-pending-state" class="pending-state-panel" role="region" aria-live="polite" hidden></div>
+
+          <button id="reveal-failure-gallery-btn" type="button" class="btn-secondary" aria-expanded="false" aria-controls="failure-gallery-content">Reveal retrospective failure examples</button>
+          <p id="failure-gallery-caption" class="panel-caption">Opening examples reveals and locks all target days of the displayed site/channel series against new pre-outcome decisions.</p>
+
+          <div id="failure-gallery-content" class="failure-modes-grid" hidden>
+            <div class="mode-column" aria-labelledby="misses-heading">
+              <div class="mode-header">
+                <h3 id="misses-heading" class="mode-title mode-title-miss">True model misses (false negatives)</h3>
+                <p id="misses-summary" class="mode-summary"></p>
+              </div>
+              <div id="misses-list" class="case-list"></div>
+            </div>
+
+            <div class="mode-column" aria-labelledby="false-alarms-heading">
+              <div class="mode-header">
+                <h3 id="false-alarms-heading" class="mode-title mode-title-alarm">False alarms (false positives)</h3>
+                <p id="false-alarms-summary" class="mode-summary"></p>
+              </div>
+              <div id="false-alarms-list" class="case-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Bring Your Own Forecast CSV (Local Server) -->
+      <section id="upload" class="band band-canvas" aria-labelledby="upload-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="upload-heading">Analyze your own forecast CSV locally</h2>
+            <p class="section-intro">
+              Upload a UTF-8 forecast CSV for local analysis. The file can mix resolved history and forecasts with blank <code>truth</code> on the latest issue date or later. Resolved rows provide a time-based replay. A model trained on earlier resolved targets scores the pending rows. Your file stays on this machine.
+            </p>
+          </div>
+
+          <div class="upload-panel">
+            <form id="csv-upload-form" class="upload-form" novalidate>
+              <div class="upload-field">
+                <label class="control-label" for="csv-file-input">Forecast log CSV (max 10 MB)</label>
+                <input id="csv-file-input" class="file-input" type="file" accept=".csv,text/csv">
+                <p class="field-hint">Required columns: <code>issue, datetime, site_id, variable, model, model_sd, truth</code> (1–7 day horizons, &ge;10 resolved issue dates; <code>truth</code> may be blank for pending rows on the latest issue date or later, mixed in the same CSV).</p>
+              </div>
+
+              <div class="upload-field upload-threshold-field">
+                <label class="control-label" for="csv-threshold-input">Failure threshold (|error| &gt;)</label>
+                <input id="csv-threshold-input" class="number-input" type="number" step="0.005" min="0.0001" value="0.03">
+                <p class="field-hint">A large error exceeds this absolute difference between prediction and observation.</p>
+              </div>
+
+              <div class="upload-actions">
+                <button id="analyze-csv-btn" type="submit" class="btn-primary">Analyze locally</button>
+                <button id="reset-builtin-btn" type="button" class="btn-secondary" hidden>Return to built-in benchmark</button>
+              </div>
+            </form>
+
+            <div id="upload-status" class="upload-status" role="status" aria-live="polite" hidden></div>
+            <p class="upload-caveat">
+              Cross-domain model performance has not yet been established. The analyzer learns site/channel and site/channel/issue-month historical rates from its resolved training rows. It computes per-issue comparisons on the later 40% of resolved issue dates. Pending rows are available for review and export with blank outcomes.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Honest Training, Calibration & Provenance -->
+      <section id="provenance" class="band band-surface band-last" aria-labelledby="provenance-heading">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="provenance-heading">Training split, operational controls, calibration, and provenance</h2>
+            <p class="section-intro">
+              Every operational count is computed directly from the held-out issue groups without future-issue lookahead, synthetic data, or live-feed claims.
+            </p>
+          </div>
+
+          <div id="provenance-grid" class="provenance-grid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Faultline retrospective triage workbench. Per-issue operational evaluation on frozen 2025 and 2026 forecast archives.</p>
+      <p id="footer-hash" class="mono-inline"></p>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
