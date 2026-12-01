@@ -2,6 +2,8 @@
 
 Faultline ranks forecast targets for human review **before their observed outcomes are available**. Its AI layer learns where a separate forecaster made large errors in 2024, then assigns risk scores to 2025 and 2026 forecasts using only information available when each forecast was issued. The built-in replay uses ecological camera colour forecasts as an empirical benchmark; the review workflow is expressed in terms of issue dates, forecast targets, review budget, and missed errors.
 
+[Watch the 2:32 demonstration](https://youtu.be/pyWygg0oUGY) · [Download the MP4](Faultline-demo.mp4)
+
 ## Run
 
 Python 3.12 with `pandas`, `pyarrow`, `numpy`, `scikit-learn`, and `joblib` is required to rebuild the evidence. The packaged replay can be opened with the local server:

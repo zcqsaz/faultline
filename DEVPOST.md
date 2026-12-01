@@ -74,5 +74,5 @@ Allow about 2½ minutes, including time for viewers to read the issue ledger and
 
 ## Submission links to supply
 
-- Public source repository with local setup instructions.
-- Accessible 2–4 minute demonstration video, or an accessible working demo. Use the video to show the local CSV analyzer if the web demo serves only the built-in replay. [SLAY HACKS rules](https://slayy-hacks.devpost.com/rules)
+- Public source repository and local setup: https://github.com/zcqsaz/faultline
+- Demonstration video (2:32): https://youtu.be/pyWygg0oUGY . It shows the local CSV analyzer and the built-in replay. [SLAY HACKS rules](https://slayy-hacks.devpost.com/rules)
