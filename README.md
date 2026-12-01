@@ -18,11 +18,11 @@ Open <http://127.0.0.1:8791>. To rebuild the shipped evidence, run `python build
 ## Try the review workflow
 
 1. In **Per-issue budget**, choose **2026 archive** and leave the budget at **10**. Compare the 49 large errors found by AI risk with 28 found by forecast uncertainty and 51 found by the seasonal rate. Each ranking reviewed 220 targets across 22 issue dates.
-2. In **Review queue**, choose issue **2026-01-01** and **AI risk (0–1)**. Inspect rank 1, **KONA / `rcc_90` / 2026-01-02**. The inspector shows a prediction of **0.4044**, a relative risk score of **0.9531**, and the seven-day forecast context.
+2. In **Review queue**, choose issue **2026-01-01** and **AI risk (0–1)**. Inspect rank 1, **KONA / `rcc_90` / 2026-01-02**. The inspector shows the prediction **0.4044**, the relative risk score **0.9531**, and the seven-day forecast context. **Pre-outcome rank comparison** shows the target's rank and selection status under AI risk, model uncertainty, and the seasonal rate at the current review budget.
 3. Add an optional note and select **Flag for review**. Then select **Reveal selected target observation** to see the observed value **0.4100** and absolute error **0.0056**. The error is below the 0.03 threshold, so this high-priority forecast is a false alarm. That day's decision is locked, and the other six target days remain available to review independently. Use a fresh browser profile if you have previously revealed this case.
 4. Use **View log** or **Export decisions CSV** to check the decision, note, and revealed outcome. The browser stores the log locally.
 
-The [benchmark screenshot](cover.jpg), [mobile view](ui-mobile.png), and [review screenshot](review-workflow.png) show the built-in archive and the review interface.
+The [benchmark screenshot](cover.jpg), [pre-outcome rank comparison](ranking-comparison.jpg), [mobile view](ui-mobile.png), and [review screenshot](review-workflow.png) show the built-in archive and the review interface.
 
 ## What the AI does
 
@@ -38,6 +38,8 @@ The main operational comparison reviews the **10 highest ranked forecast targets
 The issue-cluster bootstrap 95% intervals for the AI's paired hit gain over uncertainty ranking are **2–34** additional hits in 2025 and **3–40** in 2026. A stronger seasonal rule estimates the 2024 large-error rate for each site, channel, and issue month, falling back to the 2024 overall rate for unseen groups. That rule captured **75 vs. 62** targets in 2025 and **51 vs. 49** in 2026. The paired AI-minus-seasonal 95% intervals are **−36 to +8** and **−14 to +9**, so this benchmark does not establish an AI gain over the seasonal rule. The seasonal comparator was added during independent review after the initial AI comparison; its held-out comparison is therefore exploratory. The AI's numeric scores are **relative priorities**, not calibrated failure probabilities: in 2026, forecasts scored between 0.2 and 1.0 had a mean score of 0.454 but an observed failure rate of 0.292.
 
 At the individual issue level, the AI beat / tied / lost to the seasonal rule on **7 / 9 / 10** issues in 2025 and **5 / 12 / 5** in 2026. The app shows selected failures and missed errors so these uneven results are visible during review.
+
+With ten reviews per issue for each ranking, AI risk and the seasonal rule both caught 38 of the same large errors in 2025, with 24 caught by AI alone and 37 by the seasonal rule alone. In 2026 they both caught 28, with 21 caught by AI alone and 23 by the seasonal rule alone. For example, in the 2026-01-01 replay the KONZ redness forecast for 2026-01-08 ranked eighth by AI risk, 59th by model uncertainty, and 14th by the seasonal rate. Its revealed absolute error was 0.04562.
 
 There are genuine misses. On the 2026-09-24 issue, the UNDE greenness target for 2026-09-29 was predicted at 0.34450 with a risk score of 0.00053; its later observation was 0.30827, an error of 0.03623. Conversely, the top-ranked KONA redness target on 2026-01-01 had risk score 0.95314, but its observed error was only 0.00563. The interface keeps observed outcomes hidden until the reviewer opens a case.
 

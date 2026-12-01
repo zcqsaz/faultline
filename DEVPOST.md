@@ -16,7 +16,7 @@ When analysts receive hundreds of forecast targets in one batch and have time to
 
 ### What it does
 
-Faultline ranks each issue date independently. Choose a budget, compare how many large errors each policy would catch, and inspect an individual target with its seven-day forecast context. Flag or clear the target and record a reason. In historical replay, you can reveal one observation at a time and export the decision and observed error. For an uploaded CSV with blank outcomes, the pending queue supports the same decisions and exports blank outcome fields.
+Faultline ranks each issue date independently. Choose a budget, compare how many large errors each policy would catch, and inspect an individual target with its seven-day forecast context. Before revealing the outcome, see the target's rank under AI risk, model uncertainty, and the seasonal rule, along with which policies would select it at the current budget. Flag or clear the target and record a reason. In historical replay, you can reveal one observation at a time and export the decision and observed error. For an uploaded CSV with blank outcomes, the pending queue supports the same decisions and exports blank outcome fields.
 
 ### How it works
 
@@ -26,9 +26,11 @@ A scikit-learn histogram gradient-boosted classifier learns from 5,004 forecasts
 
 We evaluated archived camera colour forecasts for 2025 and 2026. At ten reviews per issue, AI risk caught 62 large errors in 2025 and 49 in 2026. Sorting by forecast uncertainty caught 44 and 28, while the stronger seasonal rule caught 75 and 51. The seasonal comparison was added during review and is exploratory. The application shows examples of both missed errors and high-priority false alarms. Model performance was evaluated on this ecological dataset. The pending demonstration uses 196 archived targets whose observations were deliberately omitted to simulate a review before outcomes are provided.
 
+With ten reviews per issue for each ranking, AI and the seasonal rule both caught 38 of the same large errors in 2025, with 24 caught by AI alone and 37 by the seasonal rule alone. In 2026 they both caught 28, with 21 caught by AI alone and 23 by the seasonal rule alone.
+
 ### Credit
 
-Zhang Yizhou entered and directed the project. Codex assisted with implementation, evaluation, and verification. Gemini 4 NEON Extra High helped create and revise the interface. The empirical benchmark uses NEON and PhenoCam observations sourced through the Ecological Forecasting Initiative and a frozen forecast log from Canopy Compare. See the [README](README.md#reproducibility-and-credits) for provenance and setup.
+Zhang Yizhou entered and directed the project. Codex assisted with implementation, evaluation, and verification. Gemini 4 NEON Extra High helped create and revise the interface. The empirical benchmark uses NEON and PhenoCam observations sourced through the Ecological Forecasting Initiative and a frozen forecast log from Canopy Compare. See the [README](https://github.com/zcqsaz/faultline#reproducibility-and-credits) for provenance and setup.
 
 ## Built with
 
@@ -36,7 +38,7 @@ Python, scikit-learn, pandas, NumPy, PyArrow, JavaScript, HTML, CSS.
 
 ## Gallery
 
-Lead with the [benchmark cover](cover.jpg), then the [single-target review](review-workflow.png) and [mobile view](ui-mobile.png).
+Lead with the [benchmark cover](cover.jpg), then the [pre-outcome rank comparison](ranking-comparison.jpg), [single-target review](review-workflow.png), and [mobile view](ui-mobile.png).
 
 ## Demo narration and screen actions
 

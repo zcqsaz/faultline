@@ -2990,6 +2990,66 @@
           }${rec.historical_monthly_rate !== null ? " and issue-month rate" : ""}, lead horizon, model SD, and predicted level are observable issue-time cues. They help contextualize triage priority, not explain why a specific forecast fails or attribute tree-model feature weights.`
         : "Lead horizon, model SD, and predicted level are observable issue-time cues. They help contextualize triage priority, not explain why a specific forecast fails or attribute tree-model feature weights.";
 
+    const hasMonthRank =
+      typeof rec.issueMonthRank === "number" &&
+      Number.isFinite(rec.issueMonthRank);
+    const monthInBudget = hasMonthRank ? rec.issueMonthRank <= budgetN : null;
+
+    const preOutcomeComparators = [
+      {
+        key: "ai",
+        label: "AI risk",
+        rank: rec.issueRiskRank,
+        inBudget: aiInBudget,
+        pickClass: "op-badge-pick",
+      },
+      {
+        key: "sd",
+        label: "Model uncertainty (SD)",
+        rank: rec.issueSdRank,
+        inBudget: sdInBudget,
+        pickClass: "op-badge-pick-sd",
+      },
+      {
+        key: "seasonal",
+        label: "Seasonal rate",
+        rank: hasMonthRank ? rec.issueMonthRank : null,
+        inBudget: monthInBudget,
+        pickClass: "op-badge-pick-seasonal",
+      },
+    ];
+
+    const preOutcomeCompareHtml = preOutcomeComparators
+      .map((item) => {
+        const isAvailable =
+          typeof item.rank === "number" && Number.isFinite(item.rank);
+        const rankHtml = isAvailable
+          ? `<span class="rank-compare-rank">#${item.rank} of ${rec.issueCount}</span>`
+          : `<span class="rank-compare-rank rank-compare-rank-muted"><span aria-hidden="true">—</span><span class="sr-only">No issue rank</span></span>`;
+        const statusText = !isAvailable
+          ? "Unavailable"
+          : item.inBudget
+          ? "Selected"
+          : "Deferred";
+        const badgeClass = !isAvailable
+          ? "op-badge-unavailable"
+          : item.inBudget
+          ? item.pickClass
+          : "op-badge-defer";
+        return `
+          <div class="rank-compare-item rank-compare-${item.key}${
+          isAvailable ? "" : " is-unavailable"
+        }">
+            <dt class="rank-compare-label">${escapeHtml(item.label)}</dt>
+            <dd class="rank-compare-body">
+              ${rankHtml}
+              <span class="op-badge ${badgeClass}">${statusText}</span>
+            </dd>
+          </div>
+        `;
+      })
+      .join("");
+
     els.inspectorBody.innerHTML = `
       <div class="inspector-id">
         <span class="inspector-site">${escapeHtml(rec.site_id)} / ${escapeHtml(
@@ -3000,20 +3060,17 @@
         )} → ${escapeHtml(rec.datetime)} (+${rec.horizon}d)</span>
       </div>
 
-      <div class="inspector-status-row">
-        <span class="op-badge ${
-          aiInBudget ? "op-badge-pick" : "op-badge-defer"
-        }">${
-      aiInBudget
-        ? `In operational top ${budgetN} (AI #${rec.issueRiskRank} / ${rec.issueCount})`
-        : `Deferred at N=${budgetN} (AI #${rec.issueRiskRank} / ${rec.issueCount})`
-    }</span>
-        <span class="inspector-rank-meta">SD #${rec.issueSdRank}${
-      rec.issueHistRank !== null
-        ? ` · ${state.datasetMode === "builtin" ? "2024 rate" : "Train rate"} #${rec.issueHistRank}`
-        : ""
-    }${rec.issueMonthRank !== null ? ` · Seasonal #${rec.issueMonthRank}` : ""} · Horizon #${rec.issueHorizonRank}</span>
-      </div>
+      <section class="inspector-status-row" aria-labelledby="inspector-rank-compare-title">
+        <div class="inspector-compare-head">
+          <span id="inspector-rank-compare-title" class="inspector-compare-title">Pre-outcome rank comparison</span>
+          <span class="inspector-compare-rule">Top ${budgetN} per issue (${rec.issueCount} target${
+      rec.issueCount === 1 ? "" : "s"
+    })</span>
+        </div>
+        <dl class="rank-compare-grid">
+          ${preOutcomeCompareHtml}
+        </dl>
+      </section>
 
       <dl class="inspector-metrics">
         <div class="inspector-stat">
